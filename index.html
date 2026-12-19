@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>Fieldnotes — your writing studio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f6f2;
+      --white: #fffefa;
+      --ink: #20231f;
+      --muted: #777b73;
+      --line: #e7e6df;
+      --green: #355d45;
+      --green-light: #e8eee8;
+      --orange: #e98a5b;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 2;
+      display: flex;
+      width: 248px;
+      flex-direction: column;
+      padding: 28px 18px 20px;
+      border-right: 1px solid var(--line);
+      background: var(--white);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 10px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -.7px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--green);
+      color: white;
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    .workspace-label {
+      margin: 36px 10px 12px;
+      color: #a0a198;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.15px;
+      text-transform: uppercase;
+    }
+
+    .nav { display: grid; gap: 5px; }
+
+    .nav-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #686c65;
+      text-align: left;
+      transition: background .15s, color .15s;
+    }
+
+    .nav-button:hover { background: #f4f4ef; color: var(--ink); }
+    .nav-button.active { background: var(--green-light); color: var(--green); font-weight: 650; }
+    .nav-icon { width: 17px; text-align: center; font-size: 16px; }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 16px;
+      border: 1px solid #e8e7df;
+      border-radius: 10px;
+      background: #faf9f5;
+    }
+
+    .sidebar-note strong { display: block; margin-bottom: 6px; font-size: 12px; }
+    .sidebar-note p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 17px 5px 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 50%;
+      background: #f0dfd2;
+      color: #80553d;
+      font-family: var(--serif);
+      font-weight: 700;
+    }
+    .profile strong { display: block; font-size: 12px; }
+    .profile small { color: var(--muted); font-size: 11px; }
+
+    .main { min-height: 100vh; margin-left: 248px; }
+    .topbar {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5.2%;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 254, 250, .68);
+    }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .saved-indicator { color: var(--muted); font-size: 11px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform .15s, background .15s;
+    }
+    .button:hover { transform: translateY(-1px); background: #f8f8f3; }
+    .button.primary { border-color: var(--green); background: var(--green); color: white; }
+    .button.primary:hover { background: #294a37; }
+    .button:focus-visible, .nav-button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #a9c8b0;
+      outline-offset: 2px;
+    }
+
+    .content { width: min(100%, 1120px); margin: 0 auto; padding: 45px 5.2% 72px; }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 10px;
+      font-family: var(--serif);
+      font-size: clamp(33px, 4vw, 46px);
+      font-weight: 500;
+      letter-spacing: -1.6px;
+      line-height: 1.1;
+    }
+    .intro { margin-bottom: 30px; color: var(--muted); font-size: 13px; }
+
+    .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .welcome-row .button { margin-bottom: 31px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 14px 0 34px;
+    }
+    .stat {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--white);
+    }
+    .stat-label { color: var(--muted); font-size: 11px; }
+    .stat-value { margin-top: 8px; font-family: var(--serif); font-size: 28px; letter-spacing: -.5px; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 13px;
+    }
+    .section-heading h2 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 500; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .story-list { display: grid; gap: 10px; }
+    .story-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--white);
+      cursor: pointer;
+      transition: border-color .15s, transform .15s;
+    }
+    .story-card:hover { transform: translateY(-1px); border-color: #c9d4c9; }
+    .story-type {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      flex: 0 0 39px;
+      place-items: center;
+      border-radius: 8px;
+      background: #f3eee7;
+      color: #896748;
+      font-size: 17px;
+    }
+    .story-info { min-width: 0; flex: 1; }
+    .story-info strong { display: block; overflow: hidden; margin-bottom: 5px; font-family: var(--serif); font-size: 16px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+    .story-info small { color: var(--muted); font-size: 11px; }
+    .status {
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #f1f0eb;
+      color: #65675f;
+      font-size: 10px;
+      font-weight: 650;
+      text-transform: capitalize;
+    }
+    .status.published { background: var(--green-light); color: var(--green); }
+    .empty-state {
+      padding: 44px 20px;
+      border: 1px dashed #d9d9cf;
+      border-radius: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty-state .empty-icon { margin-bottom: 12px; color: #a7b2a5; font-size: 25px; }
+    .empty-state strong { display: block; margin-bottom: 6px; color: var(--ink); font-family: var(--serif); font-size: 18px; font-weight: 500; }
+    .empty-state p { margin: 0; font-size: 12px; }
+
+    .editor-wrap { max-width: 790px; margin: 0 auto; }
+    .editor-heading { margin-bottom: 25px; }
+    .editor-heading h1 { font-size: 38px; }
+    .editor-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .editor-card { padding: clamp(20px, 4vw, 40px); border: 1px solid var(--line); border-radius: 11px; background: var(--white); }
+    .field-label { display: block; margin: 0 0 9px; color: #666b63; font-size: 10px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
+    .type-picker { display: flex; gap: 8px; margin-bottom: 29px; }
+    .type-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+      color: #71756e;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .type-option.selected { border-color: #9ab19d; background: #f1f5f0; color: var(--green); }
+    .field { margin-bottom: 22px; }
+    .input, .textarea {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+    }
+    .input { padding: 8px 0 13px; font-family: var(--serif); font-size: 28px; letter-spacing: -.5px; }
+    .input::placeholder { color: #b6b7af; }
+    .textarea {
+      min-height: 95px;
+      padding: 10px 0;
+      resize: vertical;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .textarea.body-input { min-height: 280px; border-bottom: 0; font-family: var(--serif); font-size: 16px; line-height: 1.85; }
+    .input:focus, .textarea:focus { border-color: #77937d; outline: 0; }
+    .editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .editor-footer small { color: var(--muted); font-size: 10px; }
+    .editor-buttons { display: flex; gap: 8px; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 5;
+      padding: 12px 17px;
+      border-radius: 8px;
+      background: #252a25;
+      box-shadow: 0 8px 25px #20231f2b;
+      color: white;
+      font-size: 12px;
+      animation: rise .2s ease-out;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 760px) {
+      .sidebar { position: static; width: auto; height: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: 13px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0; font-size: 20px; }
+      .brand-mark { width: 28px; height: 28px; }
+      .workspace-label, .sidebar-note, .profile { display: none; }
+      .nav { display: flex; gap: 3px; }
+      .nav-button { width: auto; padding: 9px; }
+      .nav-button span:last-child { display: none; }
+      .main { margin-left: 0; }
+      .topbar { min-height: 58px; padding: 0 20px; }
+      .content { padding: 34px 20px 55px; }
+      .welcome-row { align-items: flex-start; }
+      .welcome-row .button { margin: 3px 0 0; }
+      .stats { gap: 8px; }
+      .stat { padding: 14px 12px; }
+    }
+    @media (max-width: 480px) {
+      .nav-button { padding: 8px 7px; }
+      .top-actions .saved-indicator { display: none; }
+      .topbar { padding: 0 15px; }
+      .welcome-row { display: block; }
+      .welcome-row .button { margin: 0 0 20px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stats .stat:last-child { display: none; }
+      .editor-heading h1 { font-size: 32px; }
+      .editor-footer { align-items: flex-start; flex-direction: column; }
+      .editor-buttons { width: 100%; }
+      .editor-buttons .button { flex: 1; }
+      .story-card { gap: 10px; padding: 13px; }
+      .status { padding: 5px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Fieldnotes home">
+        <span class="brand-mark">f.</span>
+        <span>fieldnotes</span>
+      </a>
+      <div class="workspace-label">Your studio</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-button active" data-view="home"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <button class="nav-button" data-view="all"><span class="nav-icon">▤</span><span>All stories</span></button>
+        <button class="nav-button" data-view="drafts"><span class="nav-icon">◷</span><span>Drafts</span></button>
+        <button class="nav-button" data-view="published"><span class="nav-icon">↗</span><span>Published</span></button>
+      </nav>
+      <div class="sidebar-note">
+        <strong>A little reminder</strong>
+        <p>Your next idea doesn't have to be perfect. It just has to begin.</p>
+      </div>
+      <div class="profile">
+        <div class="avatar" aria-hidden="true">Y</div>
+        <div><strong>Your writing desk</strong><small>Personal space</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb"><strong id="breadcrumb">Overview</strong> <span id="breadcrumbDetail"></span></div>
+        <div class="top-actions">
+          <span class="saved-indicator" id="saveIndicator">Everything is up to date</span>
+          <button class="button primary" id="topNewButton">＋&nbsp; New story</button>
+        </div>
+      </header>
+      <section class="content" id="homeView"></section>
+      <section class="content hidden" id="editorView"></section>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "fieldnotes-stories-v1";
+      const homeView = document.getElementById("homeView");
+      const editorView = document.getElementById("editorView");
+      const breadcrumb = document.getElementById("breadcrumb");
+      const breadcrumbDetail = document.getElementById("breadcrumbDetail");
+      const saveIndicator = document.getElementById("saveIndicator");
+      const toast = document.getElementById("toast");
+      let stories = loadStories();
+      let currentView = "home";
+      let currentId = null;
+      let storyType = "Blog post";
+      let toastTimer;
+      let saveTimer;
+
+      function loadStories() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(value) ? value.filter(function (story) {
+            return story && typeof story.id === "string" && typeof story.title === "string";
+          }) : [];
+        } catch (error) {
+          console.error("Could not load saved stories.", error);
+          return [];
+        }
+      }
+
+      function persistStories() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+          saveIndicator.textContent = "Everything is up to date";
+          return true;
+        } catch (error) {
+          console.error("Could not save stories.", error);
+          showToast("Couldn't save. Check your browser's storage settings.");
+          saveIndicator.textContent = "Couldn't save changes";
+          return false;
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function formatDate(value) {
+        return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.add("hidden"); }, 2600);
+      }
+
+      function setNavigation(view) {
+        document.querySelectorAll(".nav-button").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.view === view);
+        });
+      }
+
+      function storyCard(story) {
+        const icon = story.type === "Newsletter" ? "✉" : "✎";
+        const status = story.status === "published" ? "Published" : "Draft";
+        return '<article class="story-card" tabindex="0" role="button" data-story-id="' + escapeHtml(story.id) + '">' +
+          '<div class="story-type" aria-hidden="true">' + icon + '</div>' +
+          '<div class="story-info"><strong>' + escapeHtml(story.title || "Untitled story") + '</strong>' +
+          '<small>' + escapeHtml(story.type) + ' &nbsp;·&nbsp; ' + formatDate(story.updatedAt) + '</small></div>' +
+          '<span class="status ' + (story.status === "published" ? "published" : "") + '">' + status + '</span></article>';
+      }
+
+      function renderHome(view) {
+        currentView = view || "home";
+        homeView.classList.remove("hidden");
+        editorView.classList.add("hidden");
+        setNavigation(currentView);
+        breadcrumbDetail.textContent = "";
+
+        const titles = { home: "Overview", all: "All stories", drafts: "Drafts", published: "Published" };
+        breadcrumb.textContent = titles[currentView] || "Overview";
+        let visibleStories = stories.slice().sort(function (a, b) { return new Date(b.updatedAt) - new Date(a.updatedAt); });
+        if (currentView === "drafts") visibleStories = visibleStories.filter(function (story) { return story.status === "draft"; });
+        if (currentView === "published") visibleStories = visibleStories.filter(function (story) { return story.status === "published"; });
+        if (currentView === "home") visibleStories = visibleStories.slice(0, 5);
+
+        const draftCount = stories.filter(function (story) { return story.status === "draft"; }).length;
+        const publishedCount = stories.filter(function (story) { return story.status === "published"; }).length;
+        const heading = currentView === "home" ? "Your words, out in the world." : titles[currentView];
+        const intro = currentView === "home" ? "A quiet place for everything you want to say." : "Every idea has a place here.";
+        const listTitle = currentView === "home" ? "Recently written" : titles[currentView];
+        const emptyTitle = currentView === "drafts" ? "No drafts yet" : currentView === "published" ? "Nothing published yet" : "Your page is waiting for a first story";
+        const emptyCopy = currentView === "drafts" ? "Save an idea and come back to it whenever you're ready." :
+          currentView === "published" ? "When you publish a story, it'll show up here." : "Start with a blog post or a newsletter. Write about anything.";
+
+        homeView.innerHTML =
+          '<div class="welcome-row"><div><p class="eyebrow">A home for your ideas</p><h1>' + heading + '</h1><p class="intro">' + intro + '</p></div>' +
+          '<button class="button primary" data-action="new">＋&nbsp; Write something</button></div>' +
+          (currentView === "home" ? '<div class="stats"><div class="stat"><div class="stat-label">Stories written</div><div class="stat-value">' + stories.length + '</div></div>' +
+            '<div class="stat"><div class="stat-label">In progress</div><div class="stat-value">' + draftCount + '</div></div>' +
+            '<div class="stat"><div class="stat-label">Published</div><div class="stat-value">' + publishedCount + '</div></div></div>' : '') +
+          '<div class="section-heading"><h2>' + listTitle + '</h2><span>' + visibleStories.length + (visibleStories.length === 1 ? ' story' : ' stories') + '</span></div>' +
+          (visibleStories.length ? '<div class="story-list">' + visibleStories.map(storyCard).join("") + '</div>' :
+            '<div class="empty-state"><div class="empty-icon">✳</div><strong>' + emptyTitle + '</strong><p>' + emptyCopy + '</p></div>');
+
+        homeView.querySelector('[data-action="new"]').addEventListener("click", function () { openEditor(); });
+        homeView.querySelectorAll("[data-story-id]").forEach(function (card) {
+          card.addEventListener("click", function () { openEditor(card.dataset.storyId); });
+          card.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openEditor(card.dataset.storyId);
+            }
+          });
+        });
+      }
+
+      function openEditor(id) {
+        currentId = id || null;
+        const story = currentId ? stories.find(function (item) { return item.id === currentId; }) : null;
+        storyType = story ? story.type : "Blog post";
+        homeView.classList.add("hidden");
+        editorView.classList.remove("hidden");
+        setNavigation("");
+        breadcrumb.textContent = story ? "Edit story" : "New story";
+        breadcrumbDetail.textContent = story ? " / " + story.title : "";
+        saveIndicator.textContent = story ? (story.status === "published" ? "Published story" : "Saved draft") : "Unsaved story";
+
+        editorView.innerHTML =
+          '<div class="editor-wrap"><div class="editor-heading"><p class="eyebrow">Make a little room for an idea</p>' +
+          '<h1>' + (story ? "Keep the words flowing." : "What’s on your mind?") + '</h1><p>Write freely. You can save a draft and finish it later.</p></div>' +
+          '<div class="editor-card"><label class="field-label">Choose a format</label><div class="type-picker" role="group" aria-label="Story format">' +
+          '<button class="type-option ' + (storyType === "Blog post" ? "selected" : "") + '" data-type="Blog post">✎ &nbsp; Blog post</button>' +
+          '<button class="type-option ' + (storyType === "Newsletter" ? "selected" : "") + '" data-type="Newsletter">✉ &nbsp; Newsletter</button></div>' +
+          '<div class="field"><label class="field-label" for="storyTitle">Title</label><input class="input" id="storyTitle" maxlength="120" placeholder="Give your story a name" value="' + escapeHtml(story ? story.title : "") + '"></div>' +
+          '<div class="field"><label class="field-label" for="storySummary">A short introduction <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>' +
+          '<textarea class="textarea" id="storySummary" maxlength="280" placeholder="What should readers know before they begin?">' + escapeHtml(story ? story.summary : "") + '</textarea></div>' +
+          '<div class="field"><label class="field-label" for="storyBody">Your story</label><textarea class="textarea body-input" id="storyBody" placeholder="Start wherever you are.">' + escapeHtml(story ? story.body : "") + '</textarea></div>' +
+          '<div class="editor-footer"><small>Your writing is saved in this browser.</small><div class="editor-buttons">' +
+          '<button class="button" id="saveDraft">Save draft</button><button class="button primary" id="publishStory">' + (story && story.status === "published" ? "Update story" : "Publish story") + '</button>' +
+          '</div></div></div></div>';
+
+        editorView.querySelectorAll(".type-option").forEach(function (button) {
+          button.addEventListener("click", function () {
+            storyType = button.dataset.type;
+            editorView.querySelectorAll(".type-option").forEach(function (option) {
+              option.classList.toggle("selected", option.dataset.type === storyType);
+            });
+          });
+        });
+
+        ["storyTitle", "storySummary", "storyBody"].forEach(function (id) {
+          document.getElementById(id).addEventListener("input", scheduleDraftSave);
+        });
+        document.getElementById("saveDraft").addEventListener("click", function () { saveStory("draft"); });
+        document.getElementById("publishStory").addEventListener("click", function () { saveStory("published"); });
+        document.getElementById("storyTitle").focus();
+      }
+
+      function scheduleDraftSave() {
+        saveIndicator.textContent = "Unsaved changes";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () {
+          const title = document.getElementById("storyTitle").value.trim();
+          if (title) saveStory("draft", true);
+        }, 800);
+      }
+
+      function saveStory(status, silent) {
+        const titleInput = document.getElementById("storyTitle");
+        const title = titleInput.value.trim();
+        if (!title) {
+          titleInput.focus();
+          showToast("Add a title before saving your story.");
+          return;
+        }
+        const now = new Date().toISOString();
+        const existing = currentId ? stories.find(function (story) { return story.id === currentId; }) : null;
+        const story = {
+          id: currentId || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+          type: storyType,
+          title: title,
+          summary: document.getElementById("storySummary").value.trim(),
+          body: document.getElementById("storyBody").value,
+          status: status,
+          updatedAt: now,
+          createdAt: existing ? existing.createdAt : now
+        };
+        if (existing) {
+          stories = stories.map(function (item) { return item.id === currentId ? story : item; });
+        } else {
+          currentId = story.id;
+          stories.unshift(story);
+        }
+        if (persistStories()) {
+          document.getElementById("publishStory").textContent = status === "published" ? "Update story" : "Publish story";
+          breadcrumb.textContent = status === "published" ? "Published story" : "Edit story";
+          breadcrumbDetail.textContent = " / " + title;
+          if (!silent) showToast(status === "published" ? "Your story is published in this browser." : "Draft saved.");
+        }
+      }
+
+      document.getElementById("topNewButton").addEventListener("click", function () { openEditor(); });
+      document.querySelectorAll(".nav-button").forEach(function (button) {
+        button.addEventListener("click", function () { renderHome(button.dataset.view); });
+      });
+      document.querySelector(".brand").addEventListener("click", function (event) {
+        event.preventDefault();
+        renderHome("home");
+      });
+      renderHome("home");
+    }());
+  </script>
+</body>
+</html>
